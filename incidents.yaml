@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata: {name: memory-demo}
+spec:
+  containers:
+    - name: app
+      image: python:3.12-alpine
+      command: [python, -c, "import time; time.sleep(45); buffer = bytearray(48 * 1024 * 1024); time.sleep(5)"]
+      resources: {limits: {memory: 32Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: rollout-demo}
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 30
+  selector: {matchLabels: {app: rollout-demo}}
+  template:
+    metadata: {labels: {app: rollout-demo}}
+    spec:
+      containers:
+        - {name: app, image: "busybox:triage-demo-unavailable"}

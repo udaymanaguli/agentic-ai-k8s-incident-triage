@@ -1,0 +1,36 @@
+grafana:
+  enabled: false
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 1m
+    route:
+      receiver: discard
+      group_by: [alertname, pod, deployment, container]
+      group_wait: 1s
+      group_interval: 30s
+      repeat_interval: 1h
+      routes:
+        - receiver: triage
+          matchers:
+            - namespace="triage-demo"
+            - alertname=~"ContainerRestarting|DeploymentStalled"
+    receivers:
+      - name: discard
+      - name: triage
+        webhook_configs:
+          - url: http://triage.triage-demo.svc:8080/alerts
+            send_resolved: false
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+additionalPrometheusRulesMap:
+  triage:
+    groups:
+      - name: triage
+        rules:
+          - alert: ContainerRestarting
+            expr: increase(kube_pod_container_status_restarts_total{namespace="triage-demo"}[5m]) > 0
+          - alert: DeploymentStalled
+            expr: kube_deployment_status_condition{namespace="triage-demo",condition="Progressing",status="false"} == 1

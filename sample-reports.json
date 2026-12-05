@@ -1,0 +1,44 @@
+[
+  {
+    "alert": "DeploymentStalled",
+    "workload": "rollout-demo",
+    "namespace": "triage-demo",
+    "evidence": [
+      "Deployment exceeded its progress deadline.",
+      "rollout-demo-568f695768-lzdfh/app: ImagePullBackOff for busybox:triage-demo-unavailable",
+      "Failed: Failed to pull image \"busybox:triage-demo-unavailable\": rpc error: code = NotFound desc = failed to pull and unpack image \"docker.io/library/busybox:triage-demo-unavailable\": failed to resolve reference \"docker.io/library/busybox:triage-demo-unavailable\": docker.io/library/busybox:triage-demo-unavailable: not found",
+      "Failed: Error: ErrImagePull",
+      "Failed: Error: ImagePullBackOff",
+      "Unavailable replicas: 1"
+    ],
+    "checks": [
+      "deployment status",
+      "replica sets",
+      "deployment pods",
+      "events",
+      "metrics"
+    ],
+    "likely_cause": "A rollout pod cannot pull its container image.",
+    "next_step": "Check the image reference, registry availability, and image pull credentials.",
+    "planner": "ollama"
+  },
+  {
+    "alert": "ContainerRestarting",
+    "workload": "memory-demo",
+    "namespace": "triage-demo",
+    "evidence": [
+      "app: last termination OOMKilled at 2026-12-05T04:16:44Z",
+      "Configured memory limit: 32Mi",
+      "Peak sampled working set in prior 10m (bytes): 3555328, 4222976",
+      "No warning events found for Pod/memory-demo."
+    ],
+    "checks": [
+      "pod status",
+      "metrics",
+      "events"
+    ],
+    "likely_cause": "The container was killed under memory pressure.",
+    "next_step": "Compare memory growth with request volume and node memory pressure before adjusting limits.",
+    "planner": "ollama"
+  }
+]
